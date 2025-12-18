@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KLV Boutique</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+  body { background: #f0f0f0; color: #1a1a1a; line-height: 1.6; }
+
+  
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 40px;
+    background: linear-gradient(90deg,#1a1a1a,#0a0a0a);
+    color: #fff;
+    position: sticky; top: 0; z-index: 100;
+  }
+  header h1 { font-size: 28px; }
+  header div { font-size: 18px; }
+
+  
+  button {
+    background-color: #007bff; color: #fff;
+    border: none; border-radius: 5px; padding: 10px 20px;
+    margin-top: 10px; cursor: pointer;
+    transition: transform 0.2s, background-color 0.2s;
+  }
+  button:hover { transform: scale(1.05); background-color: #0056b3; }
+
+  
+  .hero {
+    background: url('https://via.placeholder.com/1200x400') center/cover no-repeat;
+    height: 400px; display: flex; justify-content: center; align-items: center; position: relative;
+    color: #fff; text-align: center;
+  }
+  .hero::after {
+    content: ''; position: absolute; top:0; left:0; width:100%; height:100%;
+    background: rgba(0,0,0,0.5);
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .hero-content h1 { font-size: 48px; margin-bottom: 20px; }
+  .hero-content p { font-size: 20px; margin-bottom: 20px; }
+  .hero-content button { font-size: 18px; }
+
+  
+  section { padding: 30px 20px; border-radius: 10px; margin-bottom: 20px; }
+  section:nth-of-type(odd) { background: #1a1a1a; color: #fff; }
+  section:nth-of-type(even) { background: #f5f5f5; color: #1a1a1a; }
+
+  
+  .product { display: flex; flex-wrap: wrap; gap: 30px; align-items: center; justify-content: center; }
+  .product img { max-width: 300px; border-radius: 10px; transition: transform 0.3s; cursor: pointer; }
+  .product img:hover { transform: scale(1.05); }
+  .thumbnails { display: flex; gap: 10px; margin-top: 10px; }
+  .thumbnails img { width: 60px; border-radius: 5px; cursor: pointer; transition: transform 0.2s; }
+  .thumbnails img:hover { transform: scale(1.1); }
+
+  
+  .faq { max-width: 800px; margin: auto; padding: 20px; border-radius: 10px; }
+  .faq h2 { text-align: center; margin-bottom: 20px; }
+  .faq-item { margin-bottom: 20px; border-bottom: 1px solid #444; padding-bottom: 10px; transition: background-color 0.2s; }
+  .faq-item:hover { background-color: #2a2a2a; border-radius: 5px; }
+  .faq-question {
+    width: 100%; text-align: left; background: none; font-weight: bold;
+    font-size: 16px; border: none; padding: 15px 0; cursor: pointer; color: inherit;
+  }
+  .faq-answer { max-height: 0; overflow: hidden; padding: 0; color: #ddd; transition: max-height 0.3s ease, padding 0.3s ease; }
+  .faq-answer.open { max-height: 500px; padding: 10px 0; }
+
+  
+  .best-sellers { text-align: center; }
+  .products-grid { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+  .product-card { background: #fff; color: #1a1a1a; padding: 10px; border-radius: 10px; width: 200px; position: relative; transition: transform 0.3s; }
+  .product-card img { width: 100%; border-radius: 5px; }
+  .product-card:hover { transform: scale(1.05); }
+  .badge { position: absolute; top: 10px; left: 10px; background: orange; color: #fff; padding: 5px 10px; font-size: 12px; border-radius: 5px; font-weight: bold; }
+
+  
+  .testimonials { text-align: center; }
+  .testimonial-grid { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+  .testimonial-card { background: #fff; color: #1a1a1a; padding: 20px; border-radius: 10px; width: 200px; transition: transform 0.3s; }
+  .testimonial-card:hover { transform: scale(1.05); }
+  .testimonials {
+  margin-bottom: 0;
+}
+.testimonials {
+  border-radius: 0;
+}
+
+
+  
+  .popup {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 1000;
+  }
+  .popup-content {
+    background: #fff; padding: 30px; border-radius: 10px; text-align: center;
+    animation: popupFade 0.5s ease;
+  }
+  .popup-content button { margin-top: 15px; }
+  @keyframes popupFade { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  
+  .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.8s, transform 0.8s; }
+  .fade-in.show { opacity: 1; transform: translateY(0); }
+
+  /* Footer */
+  footer { text-align: center; padding: 30px; background: linear-gradient(90deg,#1a1a1a,#0a0a0a); color: #fff; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>KLV</h1>
+  <div>🛒 Panier : <span id="cart-count">0</span></div>
+</header>
+
+
+<section class="hero fade-in">
+  <div class="hero-content">
+    <h1>Bienvenue chez KLV</h1>
+    <p>Découvrez nos vestes urbaines et notre collection streetwear exclusive !</p>
+    <button onclick="scrollToProducts()">Voir nos produits</button>
+  </div>
+</section>
+
+
+
+<section class="product fade-in" id="products">
+  <div class="product-item">
+    <img id="main-image" src="https://static.zara.net/assets/public/00bc/fa05/7e1b43b784dd/64a56239de0b/04551303823-p/04551303823-p.jpg?ts=1754466746862&w=1024" alt="Produit" />
+    <div class="thumbnails">
+      <img src="https://static.zara.net/assets/public/1aeb/388e/6987409f8aa6/a7b6e24d8321/04551303811-p/04551303811-p.jpg?ts=1754466746736&w=1024" onclick="changeImage(this.src)" />
+      <img src="https://static.zara.net/assets/public/f53b/f18a/daf14089bd11/2a9607a9542a/04551303600-p/04551303600-p.jpg?ts=1758875751236&w=1024" onclick="changeImage(this.src)" />
+    </div>
+    <h2>Caractéristiques</h2>
+    <ul>
+      <li>🧵 Matière : coton premium</li>
+      <li>✂️ Coupe : ajustée</li>
+      <li>📏 Tailles : S, M, L, XL</li>
+      <li>🎨 Couleur : noir</li>
+    </ul>
+    <div class="size-selector">
+      <p>Choisir la taille :</p>
+      <div class="sizes">
+        <span class="size">S</span>
+        <span class="size">M</span>
+        <span class="size">L</span>
+        <span class="size">XL</span>
+      </div>
+    </div>
+    <p class="price">79,99 €</p>
+    <button onclick="addToCart()">Ajouter au panier</button>
+    <button onclick="openPopup()">Voir l'offre</button>
+  </div>
+   
+  
+  <div class="product-item">
+    <img src="https://static.zara.net/assets/public/2692/a590/ec404fda858c/1406bf4fa2b0/05584401250-p/05584401250-p.jpg?ts=1765295541239&w=1024" alt="Produit 2" />
+    <div class="thumbnails">
+      <img src="https://static.zara.net/assets/public/c986/eef3/2eb341ce9953/91d8b96ea5a1/01887602802-e1/01887602802-e1.jpg?ts=1751451358305&w=1024" onclick="changeImage(this.src)" />
+      <img src="https://static.zara.net/assets/public/daec/b8fb/66864c468ff6/d5f84c762fcd/01887602610-e1/01887602610-e1.jpg?ts=1752658117421&w=1024" onclick="changeImage(this.src)" />
+    </div>
+    <h2>Caractéristiques</h2>
+    <ul>
+      <li>🧵 Matière : coton bio</li>
+      <li>✂️ Coupe : classique</li>
+      <li>📏 Tailles : S, M, L, XL</li>
+      <li>🎨 Couleur : blanc</li>
+    </ul>
+     <div class="size-selector">
+      <p>Choisir la taille :</p>
+      <div class="sizes">
+        <span class="size">S</span>
+        <span class="size">M</span>
+        <span class="size">L</span>
+        <span class="size">XL</span>
+      </div>
+    </div>
+    <p class="price">39,99 €</p>
+    <button onclick="addToCart()">Ajouter au panier</button>
+    <button onclick="openPopup()">Voir l'offre</button>
+  </div>
+</section>
+
+
+<style>
+.size-selector { margin-bottom: 15px; }
+.sizes { display: flex; gap: 10px; margin-top: 5px; }
+.size {
+  width: 35px; height: 35px; border: 2px solid #007bff; border-radius: 50%;
+  display: flex; justify-content: center; align-items: center;
+  cursor: pointer; transition: all 0.2s;
+  font-weight: bold; color: #007bff;
+}
+.size:hover { background-color: #007bff; color: #fff; }
+.size.selected { background-color: #007bff; color: #fff; }
+</style>
+
+<script>
+document.querySelectorAll('.size').forEach(span => {
+  span.addEventListener('click', () => {
+    document.querySelectorAll('.size').forEach(s => s.classList.remove('selected'));
+    span.classList.add('selected');
+  });
+});
+</script>
+   
+
+
+<section class="faq fade-in">
+  <h2>FAQ</h2>
+  <div class="faq-container">
+    <div class="faq-item">
+      <button class="faq-question">Livraison ?</button>
+      <div class="faq-answer">
+        <p>Nous livrons sous 3 à 5 jours ouvrés. La livraison est gratuite pour toute commande aujourd'hui !</p>
+      </div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question">Retours ?</button>
+      <div class="faq-answer">
+        <p>Retours gratuits sous 14 jours après réception de votre commande.</p>
+      </div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question">Modes de paiement ?</button>
+      <div class="faq-answer">
+        <p>Nous acceptons : carte bancaire, PayPal et Apple Pay.</p>
+      </div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question">Taille et coupe ?</button>
+      <div class="faq-answer">
+        <p>Nos vestes sont ajustées. Référez-vous au guide des tailles avant de commander.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="best-sellers fade-in">
+  <h2>Nos Produits</h2>
+  <div class="products-grid">
+    <div class="product-card"><div class="badge">Best Seller</div>
+      <img src="https://dragon-naga.com/cdn/shop/products/veste-streetwear-vintage-dragon-naga_1800x1800.jpg?v=1625407334" alt="Produit 1">
+      <p>Veste Streetwear</p><p>59,99 €</p>
+    </div>
+    <div class="product-card"><div class="badge">Nouveau</div>
+      <img src="https://forever-vacation.com/cdn/shop/files/web-washed-1.jpg?v=1686839387&width=823" alt="Produit 2">
+      <p>T-shirt Urbain</p><p>29,99 €</p>
+    </div>
+    <div class="product-card">
+      <img src="https://m.media-amazon.com/images/I/51BQ9SQLYGL._AC_SX569_.jpg" alt="Produit 3">
+      <p>Casquette KLV</p><p>19,99 €</p>
+    </div>
+  </div>
+</section>
+
+
+<section class="testimonials fade-in">
+  <h2>Avis Clients</h2>
+  <div class="testimonial-grid">
+    <div class="testimonial-card">
+      <p>⭐️⭐️⭐️⭐️⭐️ - Super qualité !</p><p>- Alice</p>
+    </div>
+    <div class="testimonial-card">
+      <p>⭐️⭐️⭐️⭐️ - Très confortable</p><p>- Bob</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 KLV</p>
+</footer>
+
+
+<div class="popup" id="popup">
+  <div class="popup-content">
+    <p>🎉 Livraison gratuite aujourd'hui !</p>
+    <p>Profitez-en et ajoutez vos articles préférés au panier.</p>
+    <button onclick="closePopup()">Fermer</button>
+  </div>
+</div>
+
+<script>
+let cart=0;
+function changeImage(src){document.getElementById('main-image').src=src;}
+function addToCart(){cart++;document.getElementById('cart-count').textContent=cart;}
+function openPopup(){document.getElementById('popup').style.display='flex';}
+function closePopup(){document.getElementById('popup').style.display='none';}
+function scrollToProducts(){document.getElementById('products').scrollIntoView({behavior:'smooth'});}
+
+
+window.addEventListener('load', openPopup);
+
+
+document.querySelectorAll('.faq-question').forEach(button=>{
+  button.addEventListener('click',()=>{
+    const answer=button.nextElementSibling;
+    answer.classList.toggle('open');
+  });
+});
+
+const faders=document.querySelectorAll('.fade-in');
+window.addEventListener('scroll',()=>{
+  faders.forEach(fader=>{
+    const top=fader.getBoundingClientRect().top;
+    if(top<window.innerHeight-100) fader.classList.add('show');
+  });
+});
+</script>
+
+</body>
+</html>
